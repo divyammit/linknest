@@ -1,0 +1,148 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me()       { return request.auth.uid; }
+
+    // Your display name, username and avatar. Anyone signed in can read
+    // these (they are how people find each other); only you can write yours.
+    match /profiles/{uid} {
+      allow read:  if signedIn();
+      allow write: if signedIn() && me() == uid;
+    }
+
+    // Spaces and rooms: readable by everyone signed in, created by anyone,
+    // and only removable by whoever made them.
+    match /space/{id} {
+      allow read:   if signedIn();
+      allow create: if signedIn() && request.resource.data.by == me();
+      allow update, delete: if signedIn() && resource.data.by == me();
+    }
+
+    // Room messages: you may only post as yourself, and only delete your own.
+    match /messages/{id} {
+      allow read:   if signedIn();
+      allow create: if signedIn() && request.resource.data.from == me()
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() < 4000;
+      allow delete: if signedIn() && resource.data.from == me();
+      // only reactions or poll votes may change; text and author stay as written
+      allow update: if signedIn()
+                    && request.resource.data.text == resource.data.text
+                    && request.resource.data.from == resource.data.from
+                    && request.resource.data.at == resource.data.at;
+    }
+
+    // Direct messages: only the two people named on the envelope can read it.
+    // The server stores ciphertext either way, so it never sees the contents.
+    match /dms/{id} {
+      // the query filters on members, so this rule is provable for list reads
+      allow read:   if signedIn() && me() in resource.data.members;
+      allow create: if signedIn() && request.resource.data.from == me()
+                    && me() in request.resource.data.members
+                    && request.resource.data.members.size() == 2;
+      allow delete: if signedIn() && resource.data.from == me();
+      allow update: if signedIn() && me() in resource.data.members
+                    && request.resource.data.ct == resource.data.ct;
+    }
+
+    // A picture or a voice note. Room ones are readable by anyone signed in;
+    // one sent in a direct thread names its two members and is stored sealed,
+    // so only they can fetch it and only they can open it.
+    match /media/{id} {
+      allow read:   if signedIn() &&
+                    (!("members" in resource.data) || me() in resource.data.members);
+      allow create: if signedIn() && request.resource.data.by == me();
+      // the sender may always destroy their own picture; for a view-once
+      // photo the person who opened it has to be able to burn it too, so
+      // anyone named on the envelope may delete it — nobody else.
+      allow delete: if signedIn() &&
+                    (resource.data.by == me() ||
+                     ("members" in resource.data && me() in resource.data.members));
+      allow update: if false;
+    }
+
+    // Connection requests: both sides are named in the document id and body.
+    match /links/{pair} {
+      allow read:   if signedIn();
+      allow create, update: if signedIn()
+                    && (request.resource.data.a == me() || request.resource.data.b == me());
+      allow delete: if signedIn() && (resource.data.a == me() || resource.data.b == me());
+    }
+
+    // Pinned messages.
+    match /pins/{id} {
+      allow read:   if signedIn();
+      allow create: if signedIn();
+      allow delete: if signedIn();
+      allow update: if false;
+    }
+
+    // What you have already read. Private to you.
+    match /seen/{uid} {
+      allow read, write: if signedIn() && me() == uid;
+    }
+
+    // How far each person has read in a room. Public, so receipts can show.
+    match /reads/{id} {
+      allow read:  if signedIn();
+      allow write: if signedIn() && request.resource.data.uid == me();
+    }
+
+    // A nudge: only the two people involved can see it.
+    match /nudges/{id} {
+      allow read:   if signedIn() && (resource.data.to == me() || resource.data.from == me());
+      allow create: if signedIn() && request.resource.data.from == me();
+      allow delete: if signedIn() && resource.data.from == me();
+      allow update: if false;
+    }
+
+    // Room membership. Visible to everyone signed in; you write your own row,
+    // and whoever created the room may remove anybody from it.
+    match /members/{id} {
+      allow read:   if signedIn();
+      allow create, update: if signedIn() && request.resource.data.uid == me();
+      allow delete: if signedIn() &&
+        (resource.data.uid == me() ||
+         get(/databases/$(database)/documents/space/$(resource.data.room)).data.by == me());
+    }
+
+    // Room invites: the sender and the invited person can see them.
+    match /invites/{id} {
+      allow read:   if signedIn() && (resource.data.to == me() || resource.data.from == me());
+      allow create: if signedIn() && request.resource.data.from == me();
+      allow delete: if signedIn() && (resource.data.to == me() || resource.data.from == me());
+      allow update: if false;
+    }
+
+    // What a room is listening to: the track, the moment it started, the
+    // queue, and who currently has the player open. Anyone signed in may
+    // change it, because anyone in the room may start or skip a track.
+    match /play/{roomId} {
+      allow read:  if signedIn();
+      allow write: if signedIn();
+    }
+
+    // One shared clock, so message order is consistent across devices.
+    match /clock/{uid} {
+      allow read, write: if signedIn() && me() == uid;
+    }
+
+    // Who is online, and typing signals.
+    match /presence/{uid} {
+      allow read:  if signedIn();
+      allow write: if signedIn() && me() == uid;
+    }
+
+    // "… is typing" for a direct thread. The id is pairOf(a, b), so the
+    // two uids are right there in it and the rule can check membership
+    // without the document having to exist yet. Only those two people
+    // can read or write it, which is why this does not ride on presence
+    // — presence is readable by everyone, and who you are writing to
+    // is nobody else's business.
+    match /typing/{pair} {
+      allow read, write: if signedIn() && pair.split("~").hasAny([me()]);
+    }
+  }
+}

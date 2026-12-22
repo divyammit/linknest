@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F0E16">
+<title>LinkNest — a quieter place to talk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=17b">
+</head>
+</head>
+<body class="intro-on">
+<div id="splash">
+  <canvas id="introCanvas"></canvas>
+  <p class="intro-word">two people, one thread</p>
+  <p class="intro-skip">click to skip</p>
+</div>
+
+<div class="app" id="app" data-view="chat">
+
+  <nav class="rail" aria-label="Sections">
+    <div class="brandmark">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="15" cy="20" r="9" fill="none" stroke="#B5FF3D" stroke-width="2.8"/>
+        <circle cx="25" cy="20" r="9" fill="none" stroke="#4FE3C1" stroke-width="2.8"/>
+      </svg>
+    </div>
+    <div class="nav">
+      <button class="nbtn" title="Rooms" aria-label="Rooms" data-nav="rooms" aria-current="true">
+        <svg viewBox="0 0 24 24"><path d="M20 15a3 3 0 0 1-3 3H8l-4 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z"/></svg>
+        Rooms
+      </button>
+      <button class="nbtn" title="Direct messages" aria-label="Direct messages" data-nav="direct">
+        <svg viewBox="0 0 24 24"><path d="M4 6.5h16v11H4z"/><path d="m4 7 8 6 8-6"/></svg>
+        Direct
+      </button>
+      <button class="nbtn" id="setBtn" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-3-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.3 6l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg>
+        Settings
+      </button>
+      <button class="nbtn" id="skinBtn" title="Change theme" aria-label="Change theme">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M4.2 4.2l1.5 1.5M18.3 18.3l1.5 1.5M2.6 12h2.1M19.3 12h2.1M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></svg>
+      </button>
+      <button class="nbtn" title="Requests" aria-label="Requests" data-nav="requests">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M18 7v6M21 10h-6"/></svg>
+        Requests
+      </button>
+    </div>
+
+    <div class="who-me">
+      <button id="editName" title="Change your username" aria-label="Change your username">
+        <span class="av av-36" id="meAv">·</span>
+        <span class="nmx" id="meName">Signing in…</span>
+        <span class="st">Tap to rename</span>
+      </button>
+      <button id="signOutBtn" title="Sign out" aria-label="Sign out">
+        <svg viewBox="0 0 24 24"><path d="M15 17l5-5-5-5M20 12H9M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/></svg>
+      </button>
+    </div>
+
+  </nav>
+
+  <section class="list">
+    <div class="list-top">
+      <div class="hrow">
+        <button class="iconb menub" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <h1 id="listTitle">Rooms</h1>
+        <button class="addb" id="findBtn" aria-label="New"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <label class="field">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="gq" type="search" placeholder="Jump to anything" autocomplete="off" aria-label="Search rooms, people and messages">
+        <span class="kbd">⌘K</span>
+      </label>
+      <div class="tresults" id="gqResults" hidden></div>
+      <input id="q" type="search" hidden aria-hidden="true" tabindex="-1">
+    </div>
+    <div class="lcard beam" id="listenCard" hidden></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-filter="all" aria-selected="true">All</button>
+      <button class="tab" role="tab" data-filter="unread" aria-selected="false">Unread</button>
+      <button class="tab" role="tab" data-filter="discover" aria-selected="false">Discover</button>
+    </div>
+    <div class="rows" id="rows"></div>
+    <div class="list-foot">
+      <button class="ghost" id="peopleBtn">Find people to connect with</button>
+    </div>
+  </section>
+
+  <section class="chat">
+    <div class="chat-top" id="chatTop"></div>
+    <div class="findbar" id="findBar" hidden>
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <input id="msgQ" placeholder="Search in this conversation" aria-label="Search messages">
+      <span id="findCount"></span>
+    </div>
+    <div class="pin" id="pinBar" hidden></div>
+    <div class="listen closed" id="listen" hidden></div>
+    <div class="feedwrap">
+      <div class="feed" id="feed"></div>
+      <button class="loadmore" id="loadMore" hidden>
+        <svg viewBox="0 0 24 24"><path d="m7 14 5-5 5 5"/></svg>Load earlier
+      </button>
+      <button class="jumppill" id="jumpPill" hidden>↓ Latest</button>
+    </div>
+    <div class="compose" id="composeWrap">
+      <div class="replychip" id="replyChip" hidden></div>
+      <div class="menpanel" id="menPanel" hidden></div>
+      <div class="recbar" id="recBar" hidden></div>
+      <div class="cwrap">
+        <textarea id="box" rows="1" placeholder="Write a message" aria-label="Message"></textarea>
+        <button class="emo" id="clipBtn" aria-label="Send a picture" title="Send a picture">📎</button>
+        <button class="emo" id="micBtn" aria-label="Record a voice note" title="Record a voice note">🎤</button>
+        <button class="emo" id="pollBtn" aria-label="Start a poll" title="Start a poll">📊</button>
+        <button class="emo" id="clockBtn" aria-label="Send later" title="Send later">⏱</button>
+        <button class="emo" id="emoBtn" aria-label="Insert emoji" title="Emoji">☺</button>
+        <button class="sendb" id="send" aria-label="Send">
+          <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="emopanel" id="emoPanel" hidden></div>
+      <input type="file" id="fileIn" accept="image/*" hidden>
+      
+      <p class="cnote" id="cnote"></p>
+    </div>
+  </section>
+
+  <aside class="side" id="side" aria-label="About this conversation">
+    <div class="sidepin" id="sidePin" hidden></div>
+    <div class="sidebody" id="sideBody"></div>
+    <div class="sidefoot" id="sideFoot"></div>
+  </aside>
+
+</div>
+
+<span class="vig" aria-hidden="true"></span>
+<span class="grain" aria-hidden="true"></span>
+
+<dialog id="setDlg"><form method="dialog" class="sheet">
+  <h3>Settings</h3>
+  <p>Everything here is saved on this device.</p>
+  <div class="setrow"><span>Sound on new message<small>A soft chime when someone writes while you have LinkNest open.</small></span>
+    <button type="button" class="sw" id="swSound" aria-pressed="true"><i></i></button></div>
+  <div class="setrow"><span>Desktop notifications<small>Alerts when the tab is in the background. Your browser asks first.</small></span>
+    <button type="button" class="sw" id="swNotify" aria-pressed="false"><i></i></button></div>
+  <div class="setrow"><span>Send with Enter<small>Off means Enter adds a new line and the button sends.</small></span>
+    <button type="button" class="sw" id="swEnter" aria-pressed="true"><i></i></button></div>
+  <div class="setrow"><span>Theme<small>Six dark palettes. Pick whichever you want to stare at all evening.</small></span>
+    <span id="themeRow" class="swatches"></span></div>
+  <div class="setrow"><span>Your avatar<small>A face and a colour that everyone sees next to your messages.</small></span>
+    <button type="button" class="btn q" id="setAvatar">Change</button></div>
+  <div class="setrow"><span>Play the intro again<small>The opening animation, next time you load the page.</small></span>
+    <button type="button" class="btn q" id="introAgain">Replay</button></div>
+  <div class="setrow"><span>Your username<small id="setName">—</small></span>
+    <button type="button" class="btn q" id="setRename">Change</button></div>
+  <p class="mini" id="buildStamp" style="text-align:center;margin-top:14px">LinkNest 2026-11-13 · build 16</p>
+  <div class="acts"><button class="btn" value="close">Done</button></div>
+</form></dialog>
+
+<dialog id="avDlg"><form method="dialog" class="sheet">
+  <h3>Your avatar</h3>
+  <p>Build someone that looks like you. Changes save as you tap.</p>
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+    <span id="avPreview"></span>
+    <span style="font-size:13px;color:var(--dim)">This is how you appear in every room.</span>
+  </div>
+  <p class="mini" style="margin:0 0 6px">Hair</p><div class="faces" id="avHair"></div>
+  <p class="mini" style="margin:14px 0 6px">Skin</p><div class="swatches" id="avSkin"></div>
+  <p class="mini" style="margin:14px 0 6px">Hair colour</p><div class="swatches" id="avHairC"></div>
+  <p class="mini" style="margin:14px 0 6px">Shirt</p><div class="swatches" id="avShirt"></div>
+  <div class="acts"><button class="btn" value="done">Done</button></div>
+</form></dialog>
+
+<dialog id="nameDlg"><form method="dialog" class="sheet">
+  <h3>Pick your username</h3>
+  <p>This is what everyone in LinkNest sees. You can change it later from the panel on the left.</p>
+  <label class="field"><input id="handleIn" placeholder="e.g. divyam" autocomplete="off" maxlength="24"></label>
+  <div class="acts">
+    <button class="btn q" value="later">Later</button>
+    <button class="btn" id="handleGo" value="save">Save</button>
+  </div>
+</form></dialog>
+
+<dialog id="findDlg"><form method="dialog" class="sheet">
+  <h3>People on LinkNest</h3>
+  <p>Everyone who has signed in is listed here. Send a request; once they accept, your direct messages are encrypted end to end. To invite someone new, just send them the link to this page.</p>
+  <label class="field">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+    <input id="findQ" placeholder="Search by name" autocomplete="off">
+  </label>
+  <div id="findRows" style="max-height:300px;overflow:auto;margin-top:12px"></div>
+  <div class="acts">
+    <button type="button" class="btn q" id="introBtn">Who introduced whom</button>
+    <button class="btn q" value="close">Close</button>
+  </div>
+</form></dialog>
+
+<dialog id="memDlg"><form method="dialog" class="sheet">
+  <h3>People in <span id="memTitle"></span></h3>
+  <p>Everyone who has joined this room. Whoever created it can remove people.</p>
+  <div id="memRows" style="max-height:360px;overflow:auto"></div>
+  <div class="acts"><button class="btn" value="close">Done</button></div>
+</form></dialog>
+
+<dialog id="whoDlg"><form method="dialog" class="sheet">
+  <div id="whoBody"></div>
+  <div class="acts">
+    <button type="button" class="btn q" id="whoNudge" hidden>Nudge</button>
+    <button type="button" class="btn q" id="nickGo">Save name</button>
+    <button type="button" class="btn" id="whoMsg">Message</button>
+  </div>
+</form></dialog>
+
+<dialog id="pollDlg"><form method="dialog" class="sheet">
+  <h3>Start a poll</h3>
+  <p>Two to four options. Everyone in the room votes, and the counts update live.</p>
+  <label class="field"><input id="pollQ" placeholder="What are we deciding?" autocomplete="off"></label>
+  <label class="field" style="margin-top:8px"><input id="pollA" placeholder="Option one" autocomplete="off"></label>
+  <label class="field" style="margin-top:8px"><input id="pollB" placeholder="Option two" autocomplete="off"></label>
+  <label class="field" style="margin-top:8px"><input id="pollC" placeholder="Option three (optional)" autocomplete="off"></label>
+  <label class="field" style="margin-top:8px"><input id="pollD" placeholder="Option four (optional)" autocomplete="off"></label>
+  <div class="acts"><button class="btn q" value="cancel">Cancel</button><button class="btn" id="pollGo" value="go">Post poll</button></div>
+</form></dialog>
+
+<dialog id="laterDlg"><form method="dialog" class="sheet">
+  <h3>Send later</h3>
+  <p>Queued messages send from this browser while LinkNest is open, so leave the tab running.</p>
+  <label class="field"><input id="laterMins" type="number" min="1" max="1440" placeholder="Minutes from now, e.g. 30"></label>
+  <div id="laterRows" style="max-height:240px;overflow:auto;margin-top:12px"></div>
+  <div class="acts"><button class="btn q" value="close">Close</button><button class="btn" id="laterGo" value="go">Queue it</button></div>
+</form></dialog>
+
+<dialog id="boardDlg"><form method="dialog" class="sheet">
+  <h3>Pinned in this room</h3>
+  <p>Ordered by priority, straight off the heap.</p>
+  <div id="boardRows" style="max-height:320px;overflow:auto"></div>
+  <div class="acts"><button class="btn" value="close">Done</button></div>
+</form></dialog>
+
+<dialog id="introDlg"><form method="dialog" class="sheet">
+  <h3>Who introduced whom</h3>
+  <p>Whoever sent the request that first connected someone counts as their introducer. Indentation is the chain.</p>
+  <div id="introRows" style="max-height:340px;overflow:auto"></div>
+  <div class="acts"><button class="btn" value="close">Done</button></div>
+</form></dialog>
+
+<dialog id="roomDlg"><form method="dialog" class="sheet">
+  <h3>New room</h3>
+  <p>Rooms sit inside a space. Everyone who can open LinkNest can read and post in them.</p>
+  <label class="field"><input id="roomName" placeholder="Room name, e.g. study-group" autocomplete="off"></label>
+  <label class="field" style="margin-top:9px"><input id="roomTopic" placeholder="What is it for? (optional)" autocomplete="off"></label>
+  <label class="field" style="margin-top:9px"><input id="roomSpace" placeholder="Space, e.g. Campus" autocomplete="off"></label>
+  <div class="acts">
+    <button class="btn q" value="cancel">Cancel</button>
+    <button class="btn" id="roomGo" value="make">Create room</button>
+  </div>
+</form></dialog>
+
+<div class="emopanel" id="reactPanel" hidden>
+  <button type="button" data-quick="👍">👍</button><button type="button" data-quick="❤️">❤️</button>
+  <button type="button" data-quick="😂">😂</button><button type="button" data-quick="🎉">🎉</button>
+  <button type="button" data-quick="🔥">🔥</button><button type="button" data-quick="👏">👏</button>
+  <button type="button" data-quick="😮">😮</button><button type="button" data-quick="🙏">🙏</button>
+  <button type="button" class="more" id="reactMore" title="All emoji">+</button>
+</div>
+<dialog id="bigDlg"><form method="dialog" class="bigwrap">
+  <img id="bigImg" alt="full size picture">
+  <div class="bigbar">
+    <a class="btn q" id="bigGet" download="linknest-picture">Save</a>
+    <button class="btn" value="close">Close</button>
+  </div>
+</form></dialog>
+
+<div class="toast" id="toast"></div>
+<div id="bootFail" hidden>
+  <div class="gate-card">
+    <h1>LinkNest could not start</h1>
+    <p id="bootMsg">Something failed while loading. The details are below; a hard refresh often clears it.</p>
+    <pre id="bootDetail" style="text-align:left;font:400 11.5px/1.6 var(--mono);color:var(--warn);white-space:pre-wrap;word-break:break-word"></pre>
+    <button class="btn" onclick="location.reload()">Reload</button>
+  </div>
+</div>
+
+<div id="gate" hidden>
+  <div class="gate-card">
+    <svg class="gmark" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="14" cy="20" r="8.4" fill="none" stroke="#7f9cf5" stroke-width="2"/>
+      <circle cx="26" cy="20" r="8.4" fill="none" stroke="#c9a96a" stroke-width="2"/>
+      <circle cx="20" cy="20" r="1.9" fill="#e8edf5"/>
+    </svg>
+    <h1>LinkNest</h1>
+    <p>Rooms for your group, and direct messages only the two of you can open.</p>
+    <button class="btn" onclick="window.LinkNestAuth && window.LinkNestAuth.signIn()">Continue with Google</button>
+    <p id="authErr"></p>
+    <p class="fine">Direct messages are encrypted before they are stored, and your account opens them on every device you sign in on.</p>
+  </div>
+</div>
+
+<script src="ds.js?v=17b"></script>
+<script src="emoji.js?v=17b"></script>
+<script type="module" src="backend.js?v=17b"></script>
+<script src="splash.js?v=17b"></script>
+<script src="app.js?v=17b"></script>
+<script src="picker.js?v=17b"></script>
+<script src="media.js?v=17b"></script>
+<script src="shell.js?v=17b"></script>
+<script src="find.js?v=17b"></script>
+<script src="outbox.js?v=17b"></script>
+<script src="once.js?v=17b"></script>
+<script src="typing.js?v=17b"></script>
+</body>
+</html>
